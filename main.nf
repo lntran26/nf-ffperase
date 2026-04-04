@@ -1,3 +1,4 @@
+nextflow.enable.dsl=2
 include { logSuccess
     logWarning
     logError
@@ -99,7 +100,7 @@ def showHelp() {
 def showInfo() {
     logMessage = """\
         ================================================================
-        ${coloredTitle('  ')}
+        FFPERASE
         ================================================================
 
         Documentation @ https://github.com/papaemmlab/nf-ffperase
@@ -314,8 +315,10 @@ workflow classifyWorkflow {
     plots = PLOT_REPORT(
         classification.classifiedTsv,
         params.mutationType,
-        file("${workflow.projectDir}/assets/hg19.chrom.bed"),
-        file("${workflow.projectDir}/assets/cytoBand.txt")
+        // file("${workflow.projectDir}/assets/hg19.chrom.bed"),
+        // file("${workflow.projectDir}/assets/cytoBand.txt")
+        file("/projects/clininfo_scratch/ltran/ffpe/data/ref/hg38_canonical.bed"),
+        file("/projects/clininfo_scratch/ltran/ffpe/data/ref/cytoBand_hg38.txt")
     )
 }
 
@@ -377,7 +380,12 @@ workflow {
 }
 
 workflow.onComplete {
-    workflow.success
-        ? logSuccess("\nDone! ${coloredTitle()}\u001B[32m ran successfully. See results: ${getAbsolute(params.outdir)}")
-        : logError("\nOops .. something went wrong")
+    // workflow.success
+    //     ? logSuccess("\nDone! ${coloredTitle()}\u001B[32m ran successfully. See results: ${getAbsolute(params.outdir)}")
+    //     : logError("\nOops .. something went wrong")
+    if (workflow.success) {
+        log.info "\nDone! FFPERASE ran successfully. See results: ${params.outdir}"
+    } else {
+        log.error "\nOops .. something went wrong"
+    }
 }

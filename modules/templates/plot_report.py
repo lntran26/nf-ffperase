@@ -86,6 +86,7 @@ def plot_bars(df, mutation_type, outfile="distributions.png"):
     
     # 1C: Per‐Chromosome Stacked Bar
     chrom_order = [str(i) for i in range(1, 23)] + ['X', 'Y']
+    df["CHR"] = df["CHR"].str.replace("^chr", "", regex=True)
     df['CHR'] = pd.Categorical(df['CHR'], categories=chrom_order, ordered=True)
     
     pct_chr = (
