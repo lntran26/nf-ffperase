@@ -151,6 +151,23 @@ def main():
         axis=1
     )
 
+    # Drop variants where flanking bases contain IUPAC ambiguity codes (e.g. R, Y, N).
+    # hg38 has ambiguous bases at certain positions; these produce invalid trinucleotide
+    # contexts that are not present in the Picard metrics index, causing a KeyError.
+    valid_bases = set("ACGTacgt")
+    ambig_mask = (
+        df["5_BASE"].apply(lambda b: all(c in valid_bases for c in b)) &
+        df["3_BASE"].apply(lambda b: all(c in valid_bases for c in b))
+    )
+    n_dropped = (~ambig_mask).sum()
+    if n_dropped > 0:
+        import logging
+        logging.warning(
+            f"Dropping {n_dropped} variant(s) with non-ACGT flanking base(s) in hg38 reference: "
+            f"{df[~ambig_mask][['CHR','START','REF','ALT','5_BASE','3_BASE']].to_dict('records')}"
+        )
+    df = df[ambig_mask].copy()
+
     if args.mutation_type == "indels":
         # Indel-specific columns
         df[["INDEL_LENGTH", "INDEL_TYPE"]] = df.apply(
