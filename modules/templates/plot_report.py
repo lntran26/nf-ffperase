@@ -172,7 +172,8 @@ def plot_circos_snvs(df, outfile="circos.png"):
                 track = sector.add_track((40, 90), r_pad_ratio=0.1)
                 track.axis(alpha=0.4)
                 chrom = sector.name.replace("chr", "")
-                df_chr = sub_df[sub_df["CHR"] == chrom]
+                # df_chr = sub_df[sub_df["CHR"] == chrom]
+                df_chr = sub_df[sub_df["CHR"] == chrom].dropna(subset=["VAF"])  # drop zero-depth entries
                 if df_chr.empty:
                     continue
                 track.scatter(
